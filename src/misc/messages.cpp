@@ -19,6 +19,7 @@
  *  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
  */
 
+#include "BXCoalface.h"
 #include "dosbox.h"
 
 #include <clocale>
@@ -268,22 +269,6 @@ void MSG_Init([[maybe_unused]] Section_prop *section)
 		// If a short-hand name was provided then add the file extension
 		result = load_message_file(GetResourcePath(subdir, lang + extension));
 
-	//--Modified 2009-02-23 by C.W. Betts: load the Boxer localization to the DOSBox code.
-	{
-		std::unordered_map<std::string, std::string> values = {};
-		if (boxer_localizedStringsForKey(values, lang.c_str())) {
-			for (auto iter = values.cbegin(); iter != values.cend(); iter++) {
-				msg_replace(iter->first.c_str(), iter->second.c_str());
-			}
-		} else {
-			LOG_WARNING("LANG: The '%s' Boxer resource file could not be loaded, using DOSBox messages",
-						lang.c_str());
-
-		}
-	}
-	//--End of modifications
-	if (result)
-		return;
 
 	// If we got here, then the language was not found
 	LOG_WARNING("LANG: The '%s' language resource file could not be loaded, using internal English messages",

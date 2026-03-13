@@ -28,6 +28,7 @@
 #include <string>
 
 class Section;
+FILE* OpenCaptureFile(const char* name, const char* ext);
 
 enum class OplMode { None, Cms, Opl2, DualOpl2, Opl3, Opl3Gold };
 

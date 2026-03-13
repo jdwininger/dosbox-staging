@@ -22,6 +22,7 @@
 // Uncomment to enable file-open diagnostic messages
 // #define DEBUG 1
 
+#include "BXCoalface.h"
 #include "drives.h"
 
 #include <cerrno>

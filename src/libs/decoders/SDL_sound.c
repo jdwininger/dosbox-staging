@@ -55,7 +55,6 @@ typedef struct
 /* Supported decoder drivers... */
 extern const Sound_DecoderFunctions __Sound_DecoderFunctions_FLAC;
 extern const Sound_DecoderFunctions __Sound_DecoderFunctions_MP3;
-extern const Sound_DecoderFunctions __Sound_DecoderFunctions_OPUS;
 extern const Sound_DecoderFunctions __Sound_DecoderFunctions_VORBIS;
 extern const Sound_DecoderFunctions __Sound_DecoderFunctions_WAV;
 
@@ -63,7 +62,6 @@ static decoder_element decoders[] =
 {
     { 0, &__Sound_DecoderFunctions_FLAC },
     { 0, &__Sound_DecoderFunctions_MP3 },
-    { 0, &__Sound_DecoderFunctions_OPUS },
     { 0, &__Sound_DecoderFunctions_VORBIS },
     { 0, &__Sound_DecoderFunctions_WAV },
     { 0, NULL }
@@ -125,6 +123,11 @@ int Sound_Init(void)
 
     for (i = 0; decoders[i].funcs != NULL; i++)
     {
+        if (decoders[i].funcs->init == NULL)
+        {
+            decoders[i].available = 0;
+            continue;
+        }
         decoders[i].available = decoders[i].funcs->init();
         if (decoders[i].available)
         {

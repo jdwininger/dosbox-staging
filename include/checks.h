@@ -53,7 +53,7 @@
 //      name collisions and warnings about unused variables.
 
 #define END_MACRO \
-	struct END_MACRO_##__FILE__##__LINE__ {}
+	static_assert(true, "")
 
 #ifdef __GNUC__
 #	define CHECK_NARROWING() \

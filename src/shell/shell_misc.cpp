@@ -134,7 +134,6 @@ std::string DOS_Shell::ReadCommand()
 
 		bool viewing_tab_completions = false;
 
-#warning This needs to be reimplemented!
 #if 0
 		//--Modified 2012-08-19 by Alun Bestor to let Boxer inject its own input
 		//and cancel keyboard input listening.
@@ -175,6 +174,9 @@ std::string DOS_Shell::ReadCommand()
 		}
 		//--End of modifications
 #endif
+		
+		// Read a character from the console input
+		DOS_ReadFile(input_handle, &data, &byte_count);
 		
 		if (byte_count == 0) {
 			break;

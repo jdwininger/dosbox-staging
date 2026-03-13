@@ -21,6 +21,10 @@
 
 #include "support.h"
 
+#if defined(MACOSX)
+#include <mach-o/dyld.h>  // for _NSGetExecutablePath
+#endif
+
 #include <algorithm>
 #include <cassert>
 #include <cctype>
@@ -265,11 +269,29 @@ const std_fs::path &GetExecutablePath()
 	static std_fs::path exe_path;
 	if (exe_path.empty()) {
 		int length = wai_getExecutablePath(nullptr, 0, nullptr);
-		std::string s;
-		s.resize(check_cast<uint16_t>(length));
-		wai_getExecutablePath(&s[0], length, nullptr);
-		exe_path = std_fs::path(s).parent_path();
-		assert(!exe_path.empty());
+		if (length > 0) {
+			std::string s;
+			s.resize(check_cast<uint16_t>(length));
+			if (wai_getExecutablePath(&s[0], length, nullptr) > 0) {
+				exe_path = std_fs::path(s).parent_path();
+			}
+		}
+
+		// If the library failed (e.g. stub returns 0) fall back to
+		// platform-specific alternatives or the current working dir.
+#if defined(MACOSX)
+		if (exe_path.empty()) {
+			char buf[PATH_MAX] = {0};
+			uint32_t size = sizeof(buf);
+			if (_NSGetExecutablePath(buf, &size) == 0) {
+				exe_path = std_fs::path(buf).parent_path();
+			}
+		}
+#endif
+		if (exe_path.empty()) {
+			// as a last resort just use cwd so we don't assert.
+			exe_path = std_fs::current_path();
+		}
 	}
 	return exe_path;
 }

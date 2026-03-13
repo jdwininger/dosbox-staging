@@ -19,6 +19,7 @@
  *  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
  */
 
+#include "BXCoalface.h"
 #include "dosbox.h"
 
 #include <chrono>
@@ -454,6 +455,14 @@ double DOSBOX_GetUptime()
 
 void DOSBOX_Init()
 {
+	// Make sure the configuration directory is initialised before any
+	// Prop_path objects are created. Several property constructors call
+	// SetValue on the default string, which delegates to GetConfigDir()
+	// when the path is relative; that function asserts if the cache is
+	// empty, leading to crashes when the host application forgets to
+	// call InitConfigDir itself (see BXEmulator._startDOSBox).
+	InitConfigDir();
+
 	Section_prop* secprop             = nullptr;
 	Prop_bool* pbool                  = nullptr;
 	Prop_int* pint                    = nullptr;
@@ -760,7 +769,8 @@ void DOSBOX_Init()
 #endif
 	
 	//--Added 2021-02-10 by C.W. Betts to allow using our custom MT-32 emulation
-	BXMIDIMT32_AddConfigSection(control);
+	extern void BXMIDIMT32_AddConfigSection(class Config *conf);
+		BXMIDIMT32_AddConfigSection(control.get());
 	//--End of modifications
 
 #if C_DEBUG

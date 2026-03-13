@@ -2206,12 +2206,22 @@ public:
 		case OplMode::Opl3:
 		case OplMode::Opl3Gold: {
 			OPL_Init(section, oplmode);
-			auto opl_channel = MIXER_FindChannel("OPL");
-			assert(opl_channel);
 
-			const std::string opl_filter_prefs = section->Get_string(
-			        "opl_filter");
-			configure_opl_filter(opl_channel, opl_filter_prefs, sb.type);
+			// The mixer channel should have been registered by OPL_Init().
+			// In some configurations the mixer may be disabled entirely, in
+			// which case AddChannel() will still create an object but later
+			// initialization may wipe the map leaving us with nullptr.  A
+			// missing channel is non‑fatal; we just won't be able to drive the
+			// OPL filter settings.
+			auto opl_channel = MIXER_FindChannel("OPL");
+			if (!opl_channel) {
+				LOG_WARNING(
+				    "SBLASTER: OPL channel not available (mixer disabled?)");
+			} else {
+				const std::string opl_filter_prefs = section->Get_string(
+				        "opl_filter");
+				configure_opl_filter(opl_channel, opl_filter_prefs, sb.type);
+			}
 		} break;
 		}
 

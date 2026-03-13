@@ -30,6 +30,7 @@
 #include "fraction.h"
 #include "mapper.h"
 #include "render.h"
+#include "BXCoalface.h"
 #include "setup.h"
 #include "shader_manager.h"
 #include "shell.h"

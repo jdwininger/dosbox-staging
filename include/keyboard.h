@@ -20,8 +20,10 @@
 #ifndef DOSBOX_KEYBOARD_H
 #define DOSBOX_KEYBOARD_H
 
+#ifdef __cplusplus
 #include <cstdint>
 #include <vector>
+#endif
 
 enum KBD_KEYS {
 	// clang-format off
@@ -102,6 +104,7 @@ enum KBD_KEYS {
 //--Modified 2011-04-26 by Alun Bestor to make enum declaration C-compatible
 typedef enum KBD_KEYS KBD_KEYS;
 //--End of modifications
+#ifdef __cplusplus
 
 enum class ScanCode : uint8_t {
 	None,
@@ -283,5 +286,6 @@ std::vector<uint8_t> KEYBOARD_GetScanCode2(const KBD_KEYS key_type,
 std::vector<uint8_t> KEYBOARD_GetScanCode3(const KBD_KEYS key_type,
                                            const bool is_pressed);
 #endif // ENABLE_SCANCODE_SET_3
+#endif
 
 #endif // DOSBOX_KEYBOARD_H

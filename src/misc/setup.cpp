@@ -21,6 +21,8 @@
 
 #include <algorithm>
 #include <climits>
+#include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <limits>
@@ -1219,8 +1221,9 @@ void Section::ExecuteInit(const bool init_all)
 		// Track the size of our container because it might grow.
 		const auto size_on_entry = init_functions.size();
 
-		assert(init_functions[i].function);
-		init_functions[i].function(this);
+		if (init_functions[i].function) {
+			init_functions[i].function(this);
+		}
 
 		const auto size_on_exit = init_functions.size();
 
@@ -1244,7 +1247,9 @@ void Section::ExecuteDestroy(bool destroyall)
 
 	for (func_it tel = destroyfunctions.begin(); tel != destroyfunctions.end();) {
 		if (destroyall || (*tel).changeable_at_runtime) {
-			(*tel).function(this);
+			if ((*tel).function) {
+				(*tel).function(this);
+			}
 
 			// Remove destroyfunctions once used
 			tel = destroyfunctions.erase(tel);

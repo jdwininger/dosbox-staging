@@ -20,6 +20,7 @@
  */
 
 #include "shell.h"
+#include "BXCoalface.h"
 
 #include <algorithm>
 #include <cassert>

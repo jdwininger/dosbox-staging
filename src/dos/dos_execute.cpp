@@ -143,7 +143,7 @@ void DOS_Terminate(uint16_t pspseg,bool tsr,uint8_t exitcode) {
 		CPU_CycleLeft=0;
 		CPU_Cycles=0;
 		//--Added 2010-07-02 by Alun Bestor to notify Boxer when the core mode changes
-		GFX_SetTitle(-1,-1,false);
+		GFX_SetTitle(-1,false);
 		//--End of modifications
 	}
 #endif

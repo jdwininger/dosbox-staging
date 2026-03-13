@@ -211,8 +211,17 @@ void InitConfigDir()
 
 std_fs::path GetConfigDir()
 {
-	assert(!cached_config_dir.empty());
-	return cached_config_dir;
+    // Defensive lazy initialization: if somehow the caller neglected to
+    // perform InitConfigDir() earlier, we don't want to hit a hard
+    // assertion and crash. Instead, compute the directory on demand
+    // and log a warning for diagnostics.
+    if (cached_config_dir.empty()) {
+        LOG_WARNING("CONFIG: GetConfigDir() called without prior initialization");
+        InitConfigDir();
+    }
+
+    assert(!cached_config_dir.empty());
+    return cached_config_dir;
 }
 
 std_fs::path resolve_home(const std::string &str) noexcept

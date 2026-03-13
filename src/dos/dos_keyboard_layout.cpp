@@ -17,6 +17,7 @@
  *  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
  */
 
+#include "BXCoalface.h"
 #include "dos_keyboard_layout.h"
 
 #include <map>

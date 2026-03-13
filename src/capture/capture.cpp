@@ -566,7 +566,10 @@ static void capture_destroy(Section* /*sec*/)
 		capture.state.video = CaptureState::Off;
 	}
 
-	capture = {};
+	// Don't reset 'capture = {}' here — this runs during static destruction
+	// via Config::~Config(), and the static 'capture' struct's path member
+	// may have already been destroyed, causing a double-free.
+	capture.path_initialised = false;
 }
 
 static void capture_init(Section* sec)

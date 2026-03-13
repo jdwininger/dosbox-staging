@@ -18,6 +18,7 @@
  */
 
 #include "shell.h"
+#include "BXCoalface.h"
 
 #include <fstream>
 #include <list>
