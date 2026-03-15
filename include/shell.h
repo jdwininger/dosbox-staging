@@ -86,6 +86,11 @@ public:
 	void SetEcho(bool echo_on);
 	[[nodiscard]] bool Echo() const;
 
+	//--Added by Alun Bestor for Boxer batch file tracking
+	void SetCanonicalPath(std::string path) { canonical_path = std::move(path); }
+	[[nodiscard]] const std::string& GetCanonicalPath() const { return canonical_path; }
+	//--End of modifications
+
 private:
 	[[nodiscard]] std::string ExpandedBatchLine(std::string_view line) const;
 	[[nodiscard]] std::string GetLine();
@@ -94,6 +99,7 @@ private:
 	CommandLine cmd;
 	std::unique_ptr<ByteReader> reader;
 	bool echo;
+	std::string canonical_path; //--Added by Alun Bestor for Boxer batch file tracking
 };
 
 class AutoexecEditor;

@@ -372,6 +372,9 @@ void DOS_Shell::RunBatchFile()
 			}
 			ParseLine(input_line);
 		} else {
+			//--Added by Alun Bestor to let Boxer know the batch file has ended
+			boxer_shellDidEndBatchFile(this, batchfiles.top().GetCanonicalPath().c_str());
+			//--End of modifications
 			batchfiles.pop();
 		}
 	}
@@ -464,6 +467,12 @@ void DOS_Shell::Run()
 			ParseLine(input_line);
 				if (echo && !batchfiles.empty()) WriteOut_NoParsing("\n");
 			}
+			//--Added by Alun Bestor to execute commands queued by Boxer (e.g. from the launch panel).
+			else if (boxer_hasPendingCommandsForShell(this))
+			{
+				while (boxer_executeNextPendingCommandForShell(this)) {}
+			}
+			//--End of modifications
 		}
 	}
 	//--Added 2013-09-22 by Alun Bestor to keep a record of the currently-processing shell

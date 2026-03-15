@@ -927,8 +927,11 @@ void RENDER_Init(Section* sec)
 	Section_prop* section = static_cast<Section_prop*>(sec);
 	assert(section);
 
-	// For restarting the renderer
+	// For restarting the renderer.
+	// Reset to false so a second dosbox_main() call in the same process
+	// performs full initialization.
 	static auto running = false;
+	running = false;
 
 	const auto prev_scale_size              = render.scale.size;
 	const auto prev_force_square_pixels     = force_square_pixels;

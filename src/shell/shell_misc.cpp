@@ -126,6 +126,10 @@ std::string DOS_Shell::ReadCommand()
 
 	CommandPrompt prompt;
 
+	//--Modified 2012-08-19 by Alun Bestor to let Boxer inject its own input.
+	//Adapted for DOSBox-Staging's ReadCommand() API.
+	boxer_shellWillReadCommandInputFromHandle(this, input_handle);
+
 	while (!shutdown_requested) {
 		assert(history_index < history_clone.size());
 		assert(completion.empty() || completion_index < completion.size());
@@ -134,50 +138,20 @@ std::string DOS_Shell::ReadCommand()
 
 		bool viewing_tab_completions = false;
 
-#if 0
-		//--Modified 2012-08-19 by Alun Bestor to let Boxer inject its own input
-		//and cancel keyboard input listening.
-		boxer_shellWillReadCommandInputFromHandle(this, input_handle);
-		while (boxer_continueListeningForKeyEvents() && !DOS_ReadFile(input_handle, &data, &byte_count)) {
-			uint16_t dummy = 1;
-			DOS_CloseFile(input_handle);
-			DOS_OpenFile("con", 2, &dummy);
-			LOG(LOG_MISC, LOG_ERROR)
-			("Reopening the input handle. This is a bug!");
-		}
-		boxer_shellDidReadCommandInputFromHandle(this, input_handle);
-		
-		if (!boxer_shellShouldContinue(this))
-		{
-			return "";
-		}
-
-		bool executeImmediately = false;
-		if (boxer_handleShellCommandInput(this, line, &str_index, &executeImmediately))
-		{
-			if (executeImmediately)
-			{
-				size = 0;
+		// Read a character from the console input.
+		// DOS_ReadFile returns false if Boxer interrupted keyboard listening
+		// (e.g. because commands were queued from the launch panel).
+		if (!DOS_ReadFile(input_handle, &data, &byte_count)) {
+			if (!boxer_shellShouldContinue(this)) {
 				break;
 			}
-			else
-			{
-				//Correct the visible cursor position and the cached lengths
-				str_len = strlen(line);
-				size = CMD_MAXLINE - str_len - 2;
-				int cursorOffset = str_len - str_index;
-				while (cursorOffset > 0) {
-					outc(8); cursorOffset--;
-				}
-				continue;
+			if (boxer_hasPendingCommandsForShell(this)) {
+				prompt.Newline();
+				break;
 			}
+			continue;
 		}
-		//--End of modifications
-#endif
-		
-		// Read a character from the console input
-		DOS_ReadFile(input_handle, &data, &byte_count);
-		
+
 		if (byte_count == 0) {
 			break;
 		}
@@ -299,7 +273,10 @@ std::string DOS_Shell::ReadCommand()
 			break;
 
 		case '\n': break;
-		case '\r': prompt.Newline(); return command;
+		case '\r':
+			prompt.Newline();
+			boxer_shellDidReadCommandInputFromHandle(this, input_handle);
+			return command;
 
 		case Escape:
 			command += "\\";
@@ -325,6 +302,8 @@ std::string DOS_Shell::ReadCommand()
 		}
 	}
 
+	boxer_shellDidReadCommandInputFromHandle(this, input_handle);
+	//--End of modifications
 	return "";
 }
 
@@ -510,6 +489,9 @@ bool DOS_Shell::ExecuteProgram(std::string_view name, std::string_view args)
 	//--End of modifications
 	if (iequals(extension, ".BAT")) {
 		if (!batchfiles.empty() && !call) {
+			//--Added by Alun Bestor to let Boxer know the replaced batch file has ended
+			boxer_shellDidEndBatchFile(this, batchfiles.top().GetCanonicalPath().c_str());
+			//--End of modifications
 			batchfiles.pop();
 		}
 
@@ -519,6 +501,9 @@ bool DOS_Shell::ExecuteProgram(std::string_view name, std::string_view args)
 		auto reader = FileReader::GetFileReader(fullname);
 		if (reader) {
 			batchfiles.emplace(*this, std::move(*reader), name, args, echo);
+			//--Added by Alun Bestor to store the canonical path for batch file tracking
+			batchfiles.top().SetCanonicalPath(canonicalPath);
+			//--End of modifications
 		} else {
 			WriteOut("Could not open %s", fullname.c_str());
 		}
@@ -531,6 +516,9 @@ bool DOS_Shell::ExecuteProgram(std::string_view name, std::string_view args)
 		boxer_shellWillExecuteFileAtDOSPath(this, canonicalPath, std::string(args).c_str());
 		//--End of modifications
 		run_binary_executable(fullname, args);
+		//--Added by Alun Bestor to let Boxer know the program has finished
+		boxer_shellDidExecuteFileAtDOSPath(this, canonicalPath);
+		//--End of modifications
 		return true;
 	}
 
@@ -662,11 +650,6 @@ static void run_binary_executable(const std::string_view fullname,
 	/* Restore CS:IP and the stack */
 	reg_sp += 0x200;
 	
-	//--Added 2010-01-21 by Alun Bestor to let Boxer track the executed program
-	char canonicalPath[DOS_PATHLENGTH+4];
-	DOS_Canonicalize(std::string(fullname).c_str(), canonicalPath);
-	boxer_shellWillExecuteFileAtDOSPath(NULL, canonicalPath, std::string(args).c_str());
-	//--End of modifications
 }
 
 bool DOS_Shell::GetEnvStr(const char* entry, std::string& result) const

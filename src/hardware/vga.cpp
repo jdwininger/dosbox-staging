@@ -393,8 +393,12 @@ void VGA_EnablePixelDoubling(const bool enable)
 	vga.draw.pixel_doubling_enabled = enable;
 }
 
+// Defined in vga_draw.cpp — resets statics that persist between sessions.
+extern void VGA_ResetDrawingState(void);
+
 void VGA_Init(Section* sec)
 {
+	VGA_ResetDrawingState();
 	vga.draw.resizing = false;
 	vga.mode          = M_ERROR; // For first init
 	SVGA_Setup_Driver();

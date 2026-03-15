@@ -59,6 +59,10 @@ constexpr auto max_line_bytes  = SCALER_MAXWIDTH * max_pixel_bytes;
 alignas(uint32_t) static std::array<uint8_t, max_line_bytes> templine_buffer;
 static auto TempLine = templine_buffer.data();
 
+// Track the previous video mode to avoid redundant RENDER_SetSize calls.
+// Must be reset between dosbox_main() sessions.
+static VideoMode previous_video_mode = {};
+
 static uint8_t * VGA_Draw_1BPP_Line(Bitu vidstart, Bitu line) {
 	const uint8_t *base = vga.tandy.draw_base + ((line & vga.tandy.line_mask) << vga.tandy.line_shift);
 
@@ -2810,8 +2814,6 @@ void VGA_SetupDrawing(uint32_t /*val*/)
 		VGA_VerticalTimer(0);
 	}
 
-	static VideoMode previous_video_mode = {};
-
 	if (previous_video_mode != render.video_mode ||
 	    vga.draw.render != render || fps_changed) {
 		VGA_KillDrawing();
@@ -2866,6 +2868,10 @@ void VGA_SetupDrawing(uint32_t /*val*/)
 		// non-EGA palette colour has been set.
 		vga.ega_mode_with_vga_colors = false;
 	}
+}
+
+void VGA_ResetDrawingState(void) {
+	previous_video_mode = {};
 }
 
 void VGA_KillDrawing(void) {

@@ -570,5 +570,22 @@ static std::unique_ptr<AutoExecModule> autoexec_module{};
 
 void AUTOEXEC_Init(Section* sec)
 {
+	// Reset all static state so that a second DOSBox session within the same
+	// process (e.g. Boxer's in-place restart) starts with a clean slate.
+	autoexec_bat_utf8.clear();
+	is_vfile_registered = false;
+	vfile_code_page     = 0;
+	autoexec_has_echo_off = false;
+	// NOTE: Do NOT clear autoexec_variables here. Hardware modules such as
+	// SBLASTER_Init are initialised BEFORE AUTOEXEC_Init (their sections are
+	// registered earlier in DOSBOX_Init), so they have already called
+	// AUTOEXEC_SetVariable to populate environment variables like BLASTER.
+	// Clearing here would wipe those values before AUTOEXEC.BAT is generated,
+	// leaving games that rely on the BLASTER variable with no sound.
+	// Hardware shutdown functions (e.g. ~SBLASTER) call ClearEnvironment()
+	// which removes their entries, so stale values from a previous session
+	// are cleaned up correctly by the hardware lifecycle, not here.
+	autoexec_lines.clear();
+
 	autoexec_module = std::make_unique<AutoExecModule>(sec);
 }
